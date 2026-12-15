@@ -220,6 +220,15 @@ jobs:
         run: |
           set -e
           for comp in core jobservice registry registryctl; do
+            # The ECR repos have immutable tags, so a base that already exists cannot be
+            # re-pushed (every run after the first failed here). Reuse the existing base.
+            # Checked through the registry API (needs only pull rights; the CI role has no
+            # ecr:DescribeImages).
+            if docker buildx imagetools inspect \
+                 ${{ env.ECR_REGISTRY }}/harbor-$comp-base:${{ env.BASE_IMAGE_TAG }} >/dev/null 2>&1; then
+              echo "Base harbor-$comp-base:${{ env.BASE_IMAGE_TAG }} already in ECR, reusing it"
+              continue
+            fi
             echo "Building base: harbor-$comp-base"
             docker buildx build \
               --platform ${{ env.PLATFORMS }} \

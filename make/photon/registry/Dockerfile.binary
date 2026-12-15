@@ -1,4 +1,5 @@
-FROM golang:1.22.3
+# Go 1.26 (supported); 1.22.3 is EOL and was flagged on registry-photon (ISS-3685828).
+FROM golang:1.26.12
 
 ARG GOARCH
 ARG GOOS
