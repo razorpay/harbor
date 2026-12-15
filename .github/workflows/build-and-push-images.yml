@@ -222,9 +222,10 @@ jobs:
           for comp in core jobservice registry registryctl; do
             # The ECR repos have immutable tags, so a base that already exists cannot be
             # re-pushed (every run after the first failed here). Reuse the existing base.
-            if aws ecr describe-images --region ${{ env.AWS_REGION }} \
-                 --repository-name harbor-$comp-base \
-                 --image-ids imageTag=${{ env.BASE_IMAGE_TAG }} >/dev/null 2>&1; then
+            # Checked through the registry API (needs only pull rights; the CI role has no
+            # ecr:DescribeImages).
+            if docker buildx imagetools inspect \
+                 ${{ env.ECR_REGISTRY }}/harbor-$comp-base:${{ env.BASE_IMAGE_TAG }} >/dev/null 2>&1; then
               echo "Base harbor-$comp-base:${{ env.BASE_IMAGE_TAG }} already in ECR, reusing it"
               continue
             fi
